@@ -131,7 +131,10 @@ async function loadFiles(){
    },
    body:JSON.stringify({prefix:"",limit:100,offset:0,sortBy:{column:"name",order:"asc"}})
   });
-  if(!response.ok) throw new Error("Could not load resources");
+  if(!response.ok) {
+ const details = await response.text();
+ throw new Error("HTTP "+response.status+": "+details);
+ }
   allFiles=(await response.json()).filter(f=>f.name);
   showFiles();
  }catch(e){
