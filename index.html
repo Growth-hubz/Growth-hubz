@@ -109,7 +109,8 @@ function showFiles(){
   info.textContent=fileType(f.name).toUpperCase()+" Resource";
   const link=document.createElement("a");
   link.className="download";
-  link.href=url+"?download";
+  link.href=url+"?download="+encodeURIComponent(f.name.split("/").pop());
+link.setAttribute("download", f.name.split("/").pop());
   link.textContent="Download";
   card.append(icon,title,info,link);
   area.appendChild(card);
