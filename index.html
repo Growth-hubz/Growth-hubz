@@ -5,8 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Growth Hubz — Free Resources</title>
-<link rel="icon" type="image/png" href="growth-hubz-logo.png">
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:#171717;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -32,57 +30,186 @@ section{padding:30px 7% 65px}
 .card p{color:#888;font-size:13px}
 .download{display:inline-block;margin-top:10px;background:#171717;color:white;text-decoration:none;padding:11px 17px;border-radius:10px;font-size:13px}
 #status{color:#777;font-size:14px}
-footer{text-align:center;padding:35px 20px;margin-top:50px;background:#f8f8fa;border-top:1px solid #eee;font-size:13px}
-@media(max-width:500px){
-nav a{margin-left:8px;font-size:12px}
-.hero{padding-top:55px}
-}
+footer{text-align:center;padding:30px;color:#888;border-top:1px solid #eee;font-size:13px}
+@media(max-width:500px){nav a{margin-left:8px;font-size:12px}.hero{padding-top:55px}}
 </style>
 </head>
-
 <body>
-
 <header>
-  <div class="logo" style="display:flex;align-items:center;gap:10px;">
-    <img src="growth-hubz-logo.png" alt="Growth Hubz" style="height:60px;width:60px;object-fit:contain;">
-    <span>Growth Hubz</span>
-  </div>
-
-  <nav>
-    <a href="#resources">Resources</a>
-    <a href="#about">About</a>
-    <a href="#guides">Guides</a>
-  </nav>
+<div class="logo" style="display:flex;align-items:center;gap:10px;">
+  <img src="growth-hubz-logo.png" alt="Growth Hubz" style="height:60px;width:60px;object-fit:contain;">
+  <span>Growth Hubz</span>
+</div>
+ <link rel="icon" type="image/png" href="growth-hubz-logo.png">
+<nav><a href="#resources">Resources</a><a href="#about">About</a></nav>
 </header>
 
 <div class="hero">
-  <span class="tag">YOUR FREE RESOURCE HUB</span>
-  <h1>Grow your creativity.<br>Download freely.</h1>
-  <p>Discover useful apps, presets, fonts and creative resources.<br>All in one simple place.</p>
-
-  <div class="search">
-    <input id="search" type="search" placeholder="Search free resources...">
-  </div>
+<span class="tag">YOUR FREE RESOURCE HUB</span>
+<h1>Grow your creativity.<br>Download freely.</h1>
+<p>Discover useful apps, presets, fonts and creative resources.<br>All in one simple place.</p>
+<div class="search">
+<input id="search" type="search" placeholder="Search free resources...">
+</div>
 </div>
 
 <section id="resources">
-  <h2 class="section-title">Explore Resources</h2>
-
-  <div class="categories">
-    <button class="cat active" data-type="all">All</button>
-    <button class="cat" data-type="apk">APK</button>
-    <button class="cat" data-type="zip">ZIP</button>
-    <button class="cat" data-type="png">PNG</button>
-    <button class="cat" data-type="jpg">JPG</button>
-    <button class="cat" data-type="other">Others</button>
-  </div>
-
-  <p id="status">Loading resources...</p>
-  <div class="grid" id="files"></div>
+<h2 class="section-title">Explore Resources</h2>
+<div class="categories">
+<button class="cat active" data-type="all">All</button>
+<button class="cat" data-type="apk">APK</button>
+<button class="cat" data-type="zip">ZIP</button>
+<button class="cat" data-type="png">PNG</button>
+<button class="cat" data-type="jpg">JPG</button>
+<button class="cat" data-type="other">Others</button>
+</div>
+<p id="status">Loading resources...</p>
+<div class="grid" id="files"></div>
 </section>
 
-<!-- ABOUT SECTION -->
-<section id="about" style="max-width:1000px;margin:40px auto;padding:30px 20px;background:#f5f5f7;border-radius:16px;color:#222;line-height:1.8;">
+<section id="about">
+<h2 class="section-title">About Growth Hubz</h2>
+<p style="color:#777;line-height:1.8">A simple destination for useful digital resources, creative tools and editing materials.</p>
+</section>
+
+<footer>© 2026 Growth Hubz. All rights reserved.</footer>
+
+<script>
+const SUPABASE_URL = "https://njzyvglnugdwxvpwzwqn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XuEkaPFsXK0N8WNGnlPslA_DmM4U1t";
+ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qenl2Z2xudWdkd3h2cHd6d3FuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTIyNjYsImV4cCI6MjExMTg2ODI2Nn0.MZv5MEGI5harhYoVFm4zfwN1YJWOm3yr8dmP5ZpdSOg";
+const BUCKET = "growth-hubz-files";
+
+let allFiles = [];
+let selectedType = "all";
+
+function extension(name){
+ return name.split(".").pop().toLowerCase();
+}
+function fileType(name){
+ const ext=extension(name);
+ if(["apk","zip","png","jpg","jpeg"].includes(ext)) return ext==="jpeg"?"jpg":ext;
+ return "other";
+}
+function showFiles(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const filtered=allFiles.filter(f=>{
+  const type=fileType(f.name);
+  return (selectedType==="all"||type===selectedType)
+   && f.name.toLowerCase().includes(query);
+ });
+ const area=document.getElementById("files");
+ area.innerHTML="";
+ filtered.forEach(f=>{
+  const url=SUPABASE_URL+"/storage/v1/object/public/"+BUCKET+"/"+f.name.split("/").map(encodeURIComponent).join("/");
+  const card=document.createElement("div");
+  card.className="card";
+  const icon=document.createElement("div");
+  icon.className="file-icon";
+  icon.textContent="📁";
+  const title=document.createElement("h3");
+  title.textContent=f.name;
+  const info=document.createElement("p");
+  info.textContent=fileType(f.name).toUpperCase()+" Resource";
+  const link=document.createElement("a");
+  link.className="download";
+  link.href=url+"?download="+encodeURIComponent(f.name.split("/").pop());
+link.setAttribute("download", f.name.split("/").pop());
+  link.textContent="Download";
+  card.append(icon,title,info,link);
+  area.appendChild(card);
+ });
+ document.getElementById("status").textContent=
+  filtered.length ? filtered.length+" resources available" : "No resources found yet.";
+}
+async function loadFiles(){
+ try{
+  if(SUPABASE_URL.includes("PASTE_")||SUPABASE_KEY.includes("PASTE_")){
+   document.getElementById("status").textContent="Add your Supabase details to connect resources.";
+   return;
+  }
+  const response=await fetch(SUPABASE_URL+"/storage/v1/object/list/"+BUCKET,{
+ method:"POST",
+ headers:{
+ "apikey":SUPABASE_KEY,
+ "Authorization":"Bearer "+SUPABASE_ANON_KEY,
+ "Content-Type":"application/json"
+},
+ body:JSON.stringify({
+  prefix:"",
+  limit:100,
+  offset:0,
+  sortBy:{column:"name",order:"asc"}
+ })
+});
+
+if(!response.ok) {
+ const details = await response.text();
+ throw new Error("HTTP "+response.status+": "+details);
+}
+
+allFiles=(await response.json()).filter(f=>f.name);
+showFiles();
+ }catch(e){
+  document.getElementById("status").textContent="Error: "+e.message;
+ }
+}
+document.getElementById("search").addEventListener("input",showFiles);
+document.querySelectorAll(".cat").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  selectedType=btn.dataset.type;
+  showFiles();
+ });
+});
+loadFiles();
+</script>
+  
+<footer style="background:#f8f8fa;padding:35px 20px;text-align:center;margin-top:50px;border-top:1px solid #eee;">
+
+  <h2 style="color:#171717;margin:0 0 8px;">Growth Hubz.</h2>
+
+  <p style="color:#777;font-size:14px;">
+    Free Digital Resources for Everyone.
+  </p>
+
+  <div style="margin:25px 0;">
+    <h3 style="font-size:16px;color:#222;">Connect With Me</h3>
+
+    <a href="https://www.instagram.com/i.luv_rahmat/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="color:#a044b5;text-decoration:none;font-weight:600;">
+       Instagram · @i.luv_rahmat ↗
+    </a>
+  </div>
+
+  <div style="margin-top:25px;">
+    <p style="color:#777;font-size:13px;">
+      Designed & Developed by
+    </p>
+
+    <h3 style="color:#222;margin:5px;">Rahmatullah</h3>
+  </div>
+
+  <p style="color:#999;font-size:12px;margin-top:25px;">
+    © 2026 Growth Hubz. All Rights Reserved.
+  </p>
+
+  <p style="color:#999;font-size:11px;">
+    
+  <div style="margin-top:20px; display:flex; justify-content:center; flex-wrap:wrap; gap:18px; font-size:13px;">
+    <a href="privacy-policy.html" style="color:#666;">Privacy Policy</a>
+    <a href="terms-and-conditions.html" style="color:#666;">Terms & Conditions</a>
+    <a href="contact.html" style="color:#666;">Contact Us</a>
+    <a href="dmca.html" style="color:#666;">Copyright / DMCA</a>
+  </div>
+
+    LEARN • GROW • ACHIEVE
+  </p>
+
+<section id="about-growth-hubz" style="max-width:1000px;margin:40px auto;padding:30px 20px;background:#f5f5f7;border-radius:16px;color:#222;line-height:1.8;">
 
   <h2 style="font-size:26px;margin-top:0;">About Growth Hubz</h2>
 
@@ -138,7 +265,6 @@ nav a{margin-left:8px;font-size:12px}
 
 </section>
 
-<!-- GUIDES AND TUTORIALS SECTION -->
 <section id="guides" style="max-width:1000px;margin:40px auto;padding:25px 20px;">
 
   <h2 style="font-size:26px;color:#222;">
@@ -172,168 +298,10 @@ nav a{margin-left:8px;font-size:12px}
     </a>
 
   </div>
+
 </section>
 
-<!-- FOOTER -->
-<footer>
-
-  <h2 style="color:#171717;margin:0 0 8px;">Growth Hubz.</h2>
-
-  <p style="color:#777;font-size:14px;">
-    Free Digital Resources for Everyone.
-  </p>
-
-  <div style="margin:25px 0;">
-    <h3 style="font-size:16px;color:#222;">Connect With Me</h3>
-
-    <a href="https://www.instagram.com/i.luv_rahmat/"
-       target="_blank"
-       rel="noopener noreferrer"
-       style="color:#a044b5;text-decoration:none;font-weight:600;">
-       Instagram · @i.luv_rahmat ↗
-    </a>
-  </div>
-
-  <div style="margin-top:25px;">
-    <p style="color:#777;font-size:13px;">
-      Designed & Developed by
-    </p>
-
-    <h3 style="color:#222;margin:5px;">Rahmatullah</h3>
-  </div>
-
-  <p style="color:#999;font-size:12px;margin-top:25px;">
-    © 2026 Growth Hubz. All Rights Reserved.
-  </p>
-
-  <div style="margin-top:20px;display:flex;justify-content:center;flex-wrap:wrap;gap:18px;font-size:13px;">
-    <a href="privacy-policy.html" style="color:#666;">Privacy Policy</a>
-    <a href="terms-and-conditions.html" style="color:#666;">Terms & Conditions</a>
-    <a href="contact.html" style="color:#666;">Contact Us</a>
-    <a href="dmca.html" style="color:#666;">Copyright / DMCA</a>
-  </div>
-
-  <p style="color:#999;font-size:11px;margin-top:20px;">
-    LEARN • GROW • ACHIEVE
-  </p>
-
 </footer>
-
-<script>
-const SUPABASE_URL = "https://njzyvglnugdwxvpwzwqn.supabase.co";
-const SUPABASE_KEY = "sb_publishable_XuEkaPFsXK0N8WNGnlPslA_DmM4U1t";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6Im5qenl2Z2xudWdkd3h2cHd6d3FuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTIyNjYsImV4cCI6MjExMTg2ODI2Nn0.MZv5MEGI5harhYoVFm4zfwN1YJWOm3yr8dmP5ZpdSOg";
-const BUCKET = "growth-hubz-files";
-
-let allFiles = [];
-let selectedType = "all";
-
-function extension(name){
-  return name.split(".").pop().toLowerCase();
-}
-
-function fileType(name){
-  const ext = extension(name);
-  if(["apk","zip","png","jpg","jpeg"].includes(ext))
-    return ext === "jpeg" ? "jpg" : ext;
-  return "other";
-}
-
-function showFiles(){
-  const query = document.getElementById("search").value.toLowerCase();
-
-  const filtered = allFiles.filter(f=>{
-    const type = fileType(f.name);
-    return (selectedType === "all" || type === selectedType)
-      && f.name.toLowerCase().includes(query);
-  });
-
-  const area = document.getElementById("files");
-  area.innerHTML = "";
-
-  filtered.forEach(f=>{
-    const url = SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" +
-      f.name.split("/").map(encodeURIComponent).join("/");
-
-    const card = document.createElement("div");
-    card.className = "card";
-
-    const icon = document.createElement("div");
-    icon.className = "file-icon";
-    icon.textContent = "📁";
-
-    const title = document.createElement("h3");
-    title.textContent = f.name;
-
-    const info = document.createElement("p");
-    info.textContent = fileType(f.name).toUpperCase() + " Resource";
-
-    const link = document.createElement("a");
-    link.className = "download";
-    link.href = url + "?download=" + encodeURIComponent(f.name.split("/").pop());
-    link.setAttribute("download", f.name.split("/").pop());
-    link.textContent = "Download";
-
-    card.append(icon,title,info,link);
-    area.appendChild(card);
-  });
-
-  document.getElementById("status").textContent =
-    filtered.length ? filtered.length + " resources available" : "No resources found yet.";
-}
-
-async function loadFiles(){
-  try{
-    if(SUPABASE_URL.includes("PASTE_") || SUPABASE_KEY.includes("PASTE_")){
-      document.getElementById("status").textContent =
-        "Add your Supabase details to connect resources.";
-      return;
-    }
-
-    const response = await fetch(
-      SUPABASE_URL + "/storage/v1/object/list/" + BUCKET,
-      {
-        method:"POST",
-        headers:{
-          "apikey":SUPABASE_KEY,
-          "Authorization":"Bearer " + SUPABASE_ANON_KEY,
-          "Content-Type":"application/json"
-        },
-        body:JSON.stringify({
-          prefix:"",
-          limit:100,
-          offset:0,
-          sortBy:{column:"name",order:"asc"}
-        })
-      }
-    );
-
-    if(!response.ok){
-      const details = await response.text();
-      throw new Error("HTTP " + response.status + ": " + details);
-    }
-
-    allFiles = (await response.json()).filter(f=>f.name);
-    showFiles();
-
-  }catch(e){
-    document.getElementById("status").textContent = "Error: " + e.message;
-  }
-}
-
-document.getElementById("search").addEventListener("input",showFiles);
-
-document.querySelectorAll(".cat").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
-    selectedType = btn.dataset.type;
-    showFiles();
-  });
-});
-
-loadFiles();
-</script>
 
 </body>
 </html>
