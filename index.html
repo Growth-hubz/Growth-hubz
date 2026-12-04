@@ -141,7 +141,7 @@ async function loadFiles(){
   allFiles=(await response.json()).filter(f=>f.name);
   showFiles();
  }catch(e){
-  document.getElementById("status").textContent="Resources could not load. Storage read access needs checking.";
+  document.getElementById("status").textContent="Error: "+e.message;
  }
 }
 document.getElementById("search").addEventListener("input",showFiles);
