@@ -109,9 +109,8 @@ function showFiles(){
   info.textContent=fileType(f.name).toUpperCase()+" Resource";
   const link=document.createElement("a");
   link.className="download";
-  link.href=url;
+  link.href=url+"?download";
   link.textContent="Download";
-  link.target="_blank";
   card.append(icon,title,info,link);
   area.appendChild(card);
  });
