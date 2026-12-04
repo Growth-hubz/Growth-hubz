@@ -127,17 +127,23 @@ async function loadFiles(){
  method:"POST",
  headers:{
   "apikey":SUPABASE_KEY,
-  "Authorization":"Bearer "+SUPABASE_KEY,
   "Content-Type":"application/json"
  },
- body:JSON.stringify({prefix:"",limit:100,offset:0,sortBy:{column:"name",order:"asc"}})
+ body:JSON.stringify({
+  prefix:"",
+  limit:100,
+  offset:0,
+  sortBy:{column:"name",order:"asc"}
+ })
 });
-  if(!response.ok) {
+
+if(!response.ok) {
  const details = await response.text();
  throw new Error("HTTP "+response.status+": "+details);
- }
-  allFiles=(await response.json()).filter(f=>f.name);
-  showFiles();
+}
+
+allFiles=(await response.json()).filter(f=>f.name);
+showFiles();
  }catch(e){
   document.getElementById("status").textContent="Error: "+e.message;
  }
