@@ -74,6 +74,7 @@ nav a{margin-left:8px;font-size:12px}
     <button class="cat" data-type="zip">ZIP</button>
     <button class="cat" data-type="png">PNG</button>
     <button class="cat" data-type="jpg">JPG</button>
+    <button class="cat" data-type="xml">XML</button>
     <button class="cat" data-type="other">Others</button>
   </div>
 
@@ -225,7 +226,7 @@ function extension(name){
 
 function fileType(name){
   const ext = extension(name);
-  if(["apk","zip","png","jpg","jpeg"].includes(ext))
+  if(["apk","zip","png","jpg","jpeg","xml"].includes(ext))
     return ext === "jpeg" ? "jpg" : ext;
   return "other";
 }
