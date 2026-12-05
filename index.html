@@ -240,6 +240,8 @@ function fileType(name){
 }
 
 function showFiles(){
+
+function showFiles(){
   const query = document.getElementById("search").value.toLowerCase();
 
   const filtered = allFiles.filter(f=>{
@@ -252,34 +254,68 @@ function showFiles(){
   area.innerHTML = "";
 
   filtered.forEach(f=>{
-    const url = SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" +
+    const fileName = f.name.split("/").pop();
+    const type = fileType(f.name);
+
+    const resourceUrl = SUPABASE_URL +
+      "/storage/v1/object/public/" + BUCKET + "/" +
       f.name.split("/").map(encodeURIComponent).join("/");
+
+    const thumbnailName = fileName.replace(/\.[^.]+$/, ".jpg");
+
+    const thumbnailUrl = SUPABASE_URL +
+      "/storage/v1/object/public/growth-hubz-thumbnails/" +
+      encodeURIComponent(thumbnailName);
 
     const card = document.createElement("div");
     card.className = "card";
 
-    const icon = document.createElement("div");
-    icon.className = "file-icon";
-    icon.textContent = "📁";
+    const previewBox = document.createElement("div");
+    previewBox.style.cssText =
+      "width:100%;height:180px;background:#f5f5f7;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;";
+
+    const preview = document.createElement("img");
+    preview.src = (type === "png" || type === "jpg")
+      ? resourceUrl
+      : thumbnailUrl;
+
+    preview.alt = fileName;
+    preview.loading = "lazy";
+    preview.style.cssText =
+      "width:100%;height:100%;object-fit:contain;";
+
+    const fallback = document.createElement("div");
+    fallback.textContent = "📁";
+    fallback.style.cssText =
+      "display:none;font-size:45px;align-items:center;justify-content:center;width:100%;height:100%;";
+
+    preview.onerror = function(){
+      this.style.display = "none";
+      fallback.style.display = "flex";
+    };
+
+    previewBox.append(preview, fallback);
 
     const title = document.createElement("h3");
-    title.textContent = f.name;
+    title.textContent = fileName;
 
     const info = document.createElement("p");
-    info.textContent = fileType(f.name).toUpperCase() + " Resource";
+    info.textContent = type.toUpperCase() + " Resource";
 
     const link = document.createElement("a");
     link.className = "download";
-    link.href = url + "?download=" + encodeURIComponent(f.name.split("/").pop());
-    link.setAttribute("download", f.name.split("/").pop());
+    link.href = resourceUrl + "?download=" + encodeURIComponent(fileName);
+    link.setAttribute("download", fileName);
     link.textContent = "Download";
 
-    card.append(icon,title,info,link);
+    card.append(previewBox, title, info, link);
     area.appendChild(card);
   });
 
   document.getElementById("status").textContent =
-    filtered.length ? filtered.length + " resources available" : "No resources found yet.";
+    filtered.length
+      ? filtered.length + " resources available"
+      : "No resources found yet.";
 }
 
 async function loadFiles(){
