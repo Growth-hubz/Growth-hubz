@@ -36,6 +36,10 @@ section{padding:30px 7% 65px}
   padding:8px;
   min-width:0;
   overflow:hidden;
+
+  display:flex;
+  flex-direction:column;
+  height:100%;
 }
 .file-icon{font-size:30px}
 .card h3{
@@ -44,7 +48,19 @@ section{padding:30px 7% 65px}
   line-height:1.4;
 }
 .card p{color:#888;font-size:13px}
-.download{display:inline-block;margin-top:10px;background:#171717;color:white;text-decoration:none;padding:11px 17px;border-radius:10px;font-size:13px}
+.download{
+  display:block;
+  width:100%;
+  text-align:center;
+  margin-top:auto;
+  background:#171717;
+  color:white;
+  text-decoration:none;
+  padding:11px 5px;
+  border-radius:10px;
+  font-size:13px;
+  flex-shrink:0;
+}
 #status{color:#777;font-size:14px}
 footer{text-align:center;padding:35px 20px;margin-top:50px;background:#f8f8fa;border-top:1px solid #eee;font-size:13px}
 @media(max-width:500px){
