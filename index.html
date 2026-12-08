@@ -25,10 +25,24 @@ section{padding:30px 7% 65px}
 .categories{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
 .cat{border:1px solid #e5e5e5;background:white;padding:10px 17px;border-radius:30px;cursor:pointer}
 .cat.active{background:#171717;color:white;border-color:#171717}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{border:1px solid #eee;border-radius:18px;padding:22px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.card{
+  border:1px solid #eee;
+  border-radius:12px;
+  padding:8px;
+  min-width:0;
+  overflow:hidden;
+}
 .file-icon{font-size:30px}
-.card h3{font-size:17px;overflow-wrap:anywhere}
+.card h3{
+  font-size:12px;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+}
 .card p{color:#888;font-size:13px}
 .download{display:inline-block;margin-top:10px;background:#171717;color:white;text-decoration:none;padding:11px 17px;border-radius:10px;font-size:13px}
 #status{color:#777;font-size:14px}
