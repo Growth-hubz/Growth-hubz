@@ -25,6 +25,7 @@ section{padding:30px 7% 65px}
 .categories{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
 .cat{border:1px solid #e5e5e5;background:white;padding:10px 17px;border-radius:30px;cursor:pointer}
 .cat.active{background:#171717;color:white;border-color:#171717}
+
 .grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -36,7 +37,6 @@ section{padding:30px 7% 65px}
   padding:8px;
   min-width:0;
   overflow:hidden;
-
   display:flex;
   flex-direction:column;
   height:100%;
@@ -48,6 +48,13 @@ section{padding:30px 7% 65px}
   line-height:1.4;
 }
 .card p{color:#888;font-size:13px}
+
+.download-count{
+  color:#777;
+  font-size:12px;
+  margin:5px 0 12px;
+}
+
 .download{
   display:block;
   width:100%;
@@ -63,6 +70,7 @@ section{padding:30px 7% 65px}
 }
 #status{color:#777;font-size:14px}
 footer{text-align:center;padding:35px 20px;margin-top:50px;background:#f8f8fa;border-top:1px solid #eee;font-size:13px}
+
 @media(max-width:500px){
 nav a{margin-left:8px;font-size:12px}
 .hero{padding-top:55px}
@@ -158,8 +166,8 @@ nav a{margin-left:8px;font-size:12px}
     </p>
 
   </details>
-
 </section>
+
 <!-- GUIDES AND TUTORIALS SECTION -->
 <section id="guides" style="max-width:1000px;margin:40px auto;padding:25px 20px;">
 
@@ -195,7 +203,6 @@ nav a{margin-left:8px;font-size:12px}
 
   </div>
 </section>
-
 
 <!-- FOOTER -->
 <footer>
@@ -264,10 +271,11 @@ nav a{margin-left:8px;font-size:12px}
 const SUPABASE_URL = "https://njzyvglnugdwxvpwzwqn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XuEkaPFsXK0N8WNGnlPslA_DmM4U1t";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qenl2Z2xudWdkd3h2cHd6d3FuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTIyNjYsImV4cCI6MjExMTg2ODI2Nn0.MZv5MEGI5harhYoVFm4zfwN1YJWOm3yr8dmP5ZpdSOg";
+
 const BUCKET = "growth-hubz-files";
 
 let allFiles = [];
-  let downloadCounts = {};
+let downloadCounts = {};
 let selectedType = "all";
 
 function extension(name){
@@ -276,10 +284,14 @@ function extension(name){
 
 function fileType(name){
   const ext = extension(name);
+
   if(["apk","zip","png","jpg","jpeg","xml"].includes(ext))
     return ext === "jpeg" ? "jpg" : ext;
+
   return "other";
 }
+
+// LOAD DOWNLOAD COUNTS FROM SUPABASE
 async function loadDownloadCounts(){
   try{
     const response = await fetch(
@@ -306,14 +318,42 @@ async function loadDownloadCounts(){
     });
 
   }catch(error){
-    console.error("Download count error:", error);
+    console.error("Download count error:",error);
   }
 }
+
+// INCREMENT DOWNLOAD COUNT
+async function incrementDownload(fileName){
+  const response = await fetch(
+    SUPABASE_URL + "/rest/v1/rpc/increment_resource_download",
+    {
+      method:"POST",
+      headers:{
+        "apikey":SUPABASE_KEY,
+        "Authorization":"Bearer " + SUPABASE_ANON_KEY,
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        p_file_name:fileName
+      })
+    }
+  );
+
+  if(!response.ok){
+    throw new Error(await response.text());
+  }
+
+  return Number(await response.json()) || 0;
+}
+
+// SHOW RESOURCES
 function showFiles(){
+
   const query = document.getElementById("search").value.toLowerCase();
 
   const filtered = allFiles.filter(f=>{
     const type = fileType(f.name);
+
     return (selectedType === "all" || type === selectedType)
       && f.name.toLowerCase().includes(query);
   });
@@ -322,6 +362,7 @@ function showFiles(){
   area.innerHTML = "";
 
   filtered.forEach(f=>{
+
     const fileName = f.name.split("/").pop();
     const type = fileType(f.name);
 
@@ -339,21 +380,26 @@ function showFiles(){
     card.className = "card";
 
     const previewBox = document.createElement("div");
+
     previewBox.style.cssText =
       "width:100%;height:180px;background:#f5f5f7;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;";
 
     const preview = document.createElement("img");
+
     preview.src = (type === "png" || type === "jpg")
       ? resourceUrl
       : thumbnailUrl;
 
     preview.alt = fileName;
     preview.loading = "lazy";
+
     preview.style.cssText =
       "width:100%;height:100%;object-fit:contain;";
 
     const fallback = document.createElement("div");
+
     fallback.textContent = "📁";
+
     fallback.style.cssText =
       "display:none;font-size:45px;align-items:center;justify-content:center;width:100%;height:100%;";
 
@@ -362,7 +408,7 @@ function showFiles(){
       fallback.style.display = "flex";
     };
 
-    previewBox.append(preview, fallback);
+    previewBox.append(preview,fallback);
 
     const title = document.createElement("h3");
     title.textContent = fileName;
@@ -370,14 +416,62 @@ function showFiles(){
     const info = document.createElement("p");
     info.textContent = type.toUpperCase() + " Resource";
 
+    // DISPLAY DOWNLOAD COUNT
+    const count = document.createElement("p");
+    count.className = "download-count";
+
+    count.textContent =
+      "⬇ " + (downloadCounts[f.name] || 0) + " Downloads";
+
+    // DOWNLOAD LINK
     const link = document.createElement("a");
+
     link.className = "download";
-    link.href = resourceUrl + "?download=" + encodeURIComponent(fileName);
-    link.setAttribute("download", fileName);
+
+    const downloadUrl = resourceUrl +
+      "?download=" + encodeURIComponent(fileName);
+
+    link.href = downloadUrl;
+    link.setAttribute("download",fileName);
     link.textContent = "Download";
 
-    card.append(previewBox, title, info, link);
+    // UPDATE COUNT WHEN DOWNLOAD IS CLICKED
+    link.addEventListener("click",async function(event){
+
+      event.preventDefault();
+
+      if(link.dataset.loading === "true") return;
+
+      link.dataset.loading = "true";
+      link.textContent = "Preparing Download...";
+
+      try{
+
+        const newCount = await incrementDownload(f.name);
+
+        downloadCounts[f.name] = newCount;
+
+        count.textContent =
+          "⬇ " + newCount + " Downloads";
+
+      }catch(error){
+
+        console.error("Could not update download count:",error);
+
+      }
+
+      link.dataset.loading = "false";
+      link.textContent = "Download";
+
+      // CONTINUE THE DOWNLOAD EVEN IF COUNT UPDATE FAILS
+      window.location.href = downloadUrl;
+
+    });
+
+    card.append(previewBox,title,info,count,link);
+
     area.appendChild(card);
+
   });
 
   document.getElementById("status").textContent =
@@ -386,11 +480,16 @@ function showFiles(){
       : "No resources found yet.";
 }
 
+// LOAD FILES
 async function loadFiles(){
+
   try{
+
     if(SUPABASE_URL.includes("PASTE_") || SUPABASE_KEY.includes("PASTE_")){
+
       document.getElementById("status").textContent =
         "Add your Supabase details to connect resources.";
+
       return;
     }
 
@@ -398,11 +497,13 @@ async function loadFiles(){
       SUPABASE_URL + "/storage/v1/object/list/" + BUCKET,
       {
         method:"POST",
+
         headers:{
           "apikey":SUPABASE_KEY,
           "Authorization":"Bearer " + SUPABASE_ANON_KEY,
           "Content-Type":"application/json"
         },
+
         body:JSON.stringify({
           prefix:"",
           limit:100,
@@ -413,31 +514,50 @@ async function loadFiles(){
     );
 
     if(!response.ok){
+
       const details = await response.text();
+
       throw new Error("HTTP " + response.status + ": " + details);
     }
 
     allFiles = (await response.json()).filter(f=>f.name);
+
     await loadDownloadCounts();
+
     showFiles();
 
   }catch(e){
-    document.getElementById("status").textContent = "Error: " + e.message;
+
+    document.getElementById("status").textContent =
+      "Error: " + e.message;
   }
 }
 
+// SEARCH
 document.getElementById("search").addEventListener("input",showFiles);
 
+// CATEGORY FILTERS
 document.querySelectorAll(".cat").forEach(btn=>{
+
   btn.addEventListener("click",()=>{
-    document.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
+
+    document.querySelectorAll(".cat").forEach(b=>
+      b.classList.remove("active")
+    );
+
     btn.classList.add("active");
+
     selectedType = btn.dataset.type;
+
     showFiles();
+
   });
+
 });
 
+// START
 loadFiles();
+
 </script>
 
 </body>
