@@ -418,6 +418,7 @@ async function loadFiles(){
     }
 
     allFiles = (await response.json()).filter(f=>f.name);
+    await loadDownloadCounts();
     showFiles();
 
   }catch(e){
